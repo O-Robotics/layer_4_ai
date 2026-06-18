@@ -38,8 +38,17 @@ colcon build --packages-select \
 
 ## Default Topic Contract
 
+The default inference input is the D555 RGB stream:
+
+- `/amr_sweeper/depth_camera/color/image_raw`
+
+Optional 3D detections can additionally use:
+
+- `/amr_sweeper/depth_camera/depth/image_rect_raw`
+- `/amr_sweeper/depth_camera/depth/camera_info`
+
 - Input detections from upstream YOLO:
-  - `yolo/detections`
+  - `/amr_sweeper/yolo/detections`
 - Canonical AMR detections:
   - `object_detection/detections`
 - Optional UI-friendly alias:
@@ -71,7 +80,7 @@ Start the upstream YOLO launch through this wrapper once `yolo_ros` is present:
 ```bash
 ros2 launch amr_sweeper_object_detection amr_sweeper_object_detection.launch.py \
   start_yolo_backend:=true \
-  backend_launch_arguments_json:='{"model":"yolov8n-world.pt"}'
+  yolo_model:=yolov8n-world.pt
 ```
 
 The exact backend launch arguments depend on the installed `yolo_ros` version,

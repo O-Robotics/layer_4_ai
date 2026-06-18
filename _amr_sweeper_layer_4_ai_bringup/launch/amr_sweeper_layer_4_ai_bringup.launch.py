@@ -26,6 +26,17 @@ def generate_launch_description():
             "params_file": LaunchConfiguration("object_detection_params_file"),
             "start_yolo_backend": LaunchConfiguration("object_detection_start_yolo_backend"),
             "start_adapter": LaunchConfiguration("object_detection_start_adapter"),
+            "input_rgb_image_topic": LaunchConfiguration("object_detection_input_rgb_image_topic"),
+            "input_depth_image_topic": LaunchConfiguration("object_detection_input_depth_image_topic"),
+            "input_depth_info_topic": LaunchConfiguration("object_detection_input_depth_info_topic"),
+            "yolo_backend_namespace": LaunchConfiguration("object_detection_backend_namespace"),
+            "yolo_model_type": LaunchConfiguration("object_detection_yolo_model_type"),
+            "yolo_model": LaunchConfiguration("object_detection_yolo_model"),
+            "yolo_device": LaunchConfiguration("object_detection_yolo_device"),
+            "yolo_encoding": LaunchConfiguration("object_detection_yolo_encoding"),
+            "yolo_threshold": LaunchConfiguration("object_detection_yolo_threshold"),
+            "yolo_use_tracking": LaunchConfiguration("object_detection_yolo_use_tracking"),
+            "yolo_use_3d": LaunchConfiguration("object_detection_yolo_use_3d"),
             "backend_launch_package": LaunchConfiguration("object_detection_backend_launch_package"),
             "backend_launch_file": LaunchConfiguration("object_detection_backend_launch_file"),
             "backend_launch_arguments_json": LaunchConfiguration(
@@ -64,16 +75,80 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "object_detection_start_yolo_backend",
-                default_value="false",
-                description=(
-                    "Start the upstream yolo_ros backend from this launch. Keep false until "
-                    "yolo_ros has been added to the workspace and its launch arguments are known."
-                ),
+                default_value="true",
+                description="Start the upstream yolo_ros backend from this launch.",
             ),
             DeclareLaunchArgument(
                 "object_detection_start_adapter",
                 default_value="true",
                 description="Start the AMR-specific detection adapter node.",
+            ),
+            DeclareLaunchArgument(
+                "object_detection_input_rgb_image_topic",
+                default_value="",
+                description=(
+                    "Depth-camera RGB topic used for object detection. Leave empty to derive "
+                    "it from the selected namespace."
+                ),
+            ),
+            DeclareLaunchArgument(
+                "object_detection_input_depth_image_topic",
+                default_value="",
+                description=(
+                    "Depth topic used for optional 3D detections. Leave empty to derive it "
+                    "from the selected namespace."
+                ),
+            ),
+            DeclareLaunchArgument(
+                "object_detection_input_depth_info_topic",
+                default_value="",
+                description=(
+                    "Depth camera-info topic used for optional 3D detections. Leave empty to "
+                    "derive it from the selected namespace."
+                ),
+            ),
+            DeclareLaunchArgument(
+                "object_detection_backend_namespace",
+                default_value="",
+                description=(
+                    "Namespace for the upstream yolo_ros nodes. Leave empty to derive it from "
+                    "the selected namespace."
+                ),
+            ),
+            DeclareLaunchArgument(
+                "object_detection_yolo_model_type",
+                default_value="World",
+                description="Ultralytics model family for object detection.",
+            ),
+            DeclareLaunchArgument(
+                "object_detection_yolo_model",
+                default_value="yolov8s-world.pt",
+                description="Ultralytics model name or path.",
+            ),
+            DeclareLaunchArgument(
+                "object_detection_yolo_device",
+                default_value="cuda:0",
+                description="Inference device passed to yolo_ros.",
+            ),
+            DeclareLaunchArgument(
+                "object_detection_yolo_encoding",
+                default_value="rgb8",
+                description="Encoding of the RGB topic fed into yolo_ros.",
+            ),
+            DeclareLaunchArgument(
+                "object_detection_yolo_threshold",
+                default_value="0.35",
+                description="Detection threshold passed to yolo_ros.",
+            ),
+            DeclareLaunchArgument(
+                "object_detection_yolo_use_tracking",
+                default_value="false",
+                description="Whether to enable yolo_ros tracking.",
+            ),
+            DeclareLaunchArgument(
+                "object_detection_yolo_use_3d",
+                default_value="false",
+                description="Whether to enable yolo_ros 3D detections from depth.",
             ),
             DeclareLaunchArgument(
                 "object_detection_backend_launch_package",
