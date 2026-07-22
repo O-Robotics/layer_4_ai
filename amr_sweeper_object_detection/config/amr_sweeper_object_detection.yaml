@@ -8,27 +8,8 @@
     min_confidence: 0.35
     allowed_classes:
       - weed
-      - weeds
-      - algae
-      - moss
-      - dry leaves
-      - leaves
-      - litter
-      - trash
-      - plastic
-      - plastic bag
       - plastic bottle
-      - can
-      - cup
     blocked_classes: []
     world_class_prompts:
       - weed
-      - algae
-      - moss
-      - dry leaves
-      - litter
       - plastic bottle
-      - plastic bag
-      - can
-      - cup
-      - trash

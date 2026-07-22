@@ -6,6 +6,7 @@ from copy import deepcopy
 
 import rclpy
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from std_msgs.msg import String
 
 try:
@@ -30,9 +31,9 @@ class ObjectDetectionAdapterNode(Node):
         )
         self.declare_parameter("status_topic", "object_detection/status")
         self.declare_parameter("min_confidence", 0.35)
-        self.declare_parameter("allowed_classes", [])
-        self.declare_parameter("blocked_classes", [])
-        self.declare_parameter("world_class_prompts", [])
+        self.declare_parameter("allowed_classes", Parameter.Type.STRING_ARRAY)
+        self.declare_parameter("blocked_classes", Parameter.Type.STRING_ARRAY)
+        self.declare_parameter("world_class_prompts", Parameter.Type.STRING_ARRAY)
 
         self.input_detections_topic = (
             self.get_parameter("input_detections_topic").get_parameter_value().string_value

@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 
 import json
-import os
-
-from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, LogInfo, OpaqueFunction
-from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.actions import DeclareLaunchArgument, LogInfo, OpaqueFunction
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
@@ -15,6 +11,24 @@ from launch_ros.substitutions import FindPackageShare
 
 def _safe_bool(value: str) -> bool:
     return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _launch_bool(value: str) -> str:
+    return "True" if _safe_bool(value) else "False"
+
+
+def _safe_float(value: str, default: float) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _safe_int(value: str, default: int) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
 
 
 def _normalize_namespace(namespace: str) -> str:
@@ -29,13 +43,43 @@ def _qualify_topic(namespace: str, relative_topic: str) -> str:
     return f"/{cleaned_namespace}/{cleaned_topic}"
 
 
-def _parse_backend_launch_arguments(raw_json: str) -> dict[str, str]:
+def _parse_backend_launch_arguments(raw_json: str) -> dict[str, object]:
     if not raw_json.strip():
         return {}
     parsed = json.loads(raw_json)
     if not isinstance(parsed, dict):
         raise ValueError("backend_launch_arguments_json must decode to a JSON object")
-    return {str(key): str(value) for key, value in parsed.items()}
+    return {str(key): value for key, value in parsed.items()}
+
+
+def _filter_backend_parameter_overrides(raw_overrides: dict[str, object]) -> dict[str, object]:
+    allowed_keys = {
+        "threshold",
+        "iou",
+        "enable",
+        "use_tracking",
+        "use_3d",
+        "use_debug",
+        "image_reliability",
+        "depth_image_reliability",
+        "depth_info_reliability",
+        "yolo_encoding",
+        "half",
+        "augment",
+        "agnostic_nms",
+        "retina_masks",
+        "max_det",
+        "imgsz_height",
+        "imgsz_width",
+        "fuse_model",
+        "input_image_topic",
+        "input_depth_topic",
+        "input_depth_info_topic",
+        "output_detections_topic",
+        "output_debug_image_topic",
+        "output_debug_image_legacy_topic",
+    }
+    return {key: value for key, value in raw_overrides.items() if key in allowed_keys}
 
 
 def _build_nodes(context):
@@ -58,6 +102,10 @@ def _build_nodes(context):
     yolo_threshold = LaunchConfiguration("yolo_threshold").perform(context)
     yolo_use_tracking = LaunchConfiguration("yolo_use_tracking").perform(context)
     yolo_use_3d = LaunchConfiguration("yolo_use_3d").perform(context)
+    start_world_prompt_sync = _safe_bool(
+        LaunchConfiguration("start_world_prompt_sync").perform(context)
+    )
+    set_classes_service = LaunchConfiguration("set_classes_service").perform(context)
 
     if not input_rgb_image_topic:
         input_rgb_image_topic = _qualify_topic(namespace, "depth_camera/color/image_raw")
@@ -73,52 +121,48 @@ def _build_nodes(context):
 
     if start_yolo_backend:
         try:
-            backend_share = get_package_share_directory(backend_launch_package)
-            backend_launch_arguments = {
-                "namespace": yolo_backend_namespace,
+            backend_parameters = {
                 "model_type": yolo_model_type,
                 "model": yolo_model,
                 "device": yolo_device,
                 "yolo_encoding": yolo_encoding,
-                "threshold": yolo_threshold,
-                "use_tracking": yolo_use_tracking,
-                "use_3d": yolo_use_3d,
+                "threshold": _safe_float(yolo_threshold, 0.35),
+                "use_tracking": _safe_bool(yolo_use_tracking),
+                "use_3d": _safe_bool(yolo_use_3d),
                 "input_image_topic": input_rgb_image_topic,
                 "input_depth_topic": input_depth_image_topic,
                 "input_depth_info_topic": input_depth_info_topic,
-                "image_reliability": "2",
-                "depth_image_reliability": "2",
-                "depth_info_reliability": "2",
-                "use_debug": "True",
+                "image_reliability": 2,
+                "depth_image_reliability": 2,
+                "depth_info_reliability": 2,
+                "use_debug": True,
+                "output_detections_topic": "detections",
+                "output_debug_image_topic": "dbg_image",
+                "output_debug_image_legacy_topic": "debug_image",
+                "world_class_prompts": [],
             }
-            backend_launch_arguments.update(
-                _parse_backend_launch_arguments(backend_launch_arguments_json)
+            backend_parameters.update(
+                _filter_backend_parameter_overrides(
+                    _parse_backend_launch_arguments(backend_launch_arguments_json)
+                )
             )
             actions.append(
                 LogInfo(
                     msg=(
-                        "[amr_sweeper_object_detection] Starting upstream backend "
-                        f"{backend_launch_package}/{backend_launch_file} "
+                        "[amr_sweeper_object_detection] Starting internal backend "
+                        f"(compat args retained for {backend_launch_package}/{backend_launch_file}) "
                         f"on rgb={input_rgb_image_topic}"
                     )
                 )
             )
             actions.append(
-                IncludeLaunchDescription(
-                    PythonLaunchDescriptionSource(
-                        os.path.join(backend_share, "launch", backend_launch_file)
-                    ),
-                    launch_arguments=backend_launch_arguments.items(),
-                )
-            )
-        except PackageNotFoundError:
-            actions.append(
-                LogInfo(
-                    msg=(
-                        "[amr_sweeper_object_detection] Upstream package "
-                        f"'{backend_launch_package}' is not available. Install yolo_ros or "
-                        "launch with start_yolo_backend:=false."
-                    )
+                Node(
+                    package="amr_sweeper_yolo_backend",
+                    executable="yolo_backend_node.py",
+                    name="yolo_backend_node",
+                    namespace=yolo_backend_namespace,
+                    output="screen",
+                    parameters=[backend_parameters],
                 )
             )
         except ValueError as error:
@@ -143,6 +187,24 @@ def _build_nodes(context):
                     params_file,
                     {
                         "use_sim_time": LaunchConfiguration("use_sim_time"),
+                    },
+                ],
+            )
+        )
+
+    if start_world_prompt_sync and str(yolo_model_type).strip().lower() == "world":
+        actions.append(
+            Node(
+                package="amr_sweeper_object_detection",
+                executable="world_prompt_sync_node.py",
+                name="world_prompt_sync_node",
+                namespace=namespace,
+                output="screen",
+                parameters=[
+                    params_file,
+                    {
+                        "use_sim_time": LaunchConfiguration("use_sim_time"),
+                        "set_classes_service": set_classes_service,
                     },
                 ],
             )
@@ -184,6 +246,14 @@ def generate_launch_description():
                 "start_adapter",
                 default_value="true",
                 description="Start the AMR-specific detection adapter node.",
+            ),
+            DeclareLaunchArgument(
+                "start_world_prompt_sync",
+                default_value="true",
+                description=(
+                    "Push world_class_prompts into yolo_ros via set_classes when using "
+                    "YOLO-World."
+                ),
             ),
             DeclareLaunchArgument(
                 "input_rgb_image_topic",
@@ -267,6 +337,13 @@ def generate_launch_description():
                 default_value="{}",
                 description=(
                     "JSON object forwarded as launch arguments to the upstream YOLO launch."
+                ),
+            ),
+            DeclareLaunchArgument(
+                "set_classes_service",
+                default_value="yolo/set_classes",
+                description=(
+                    "Relative or absolute service name used to push YOLO-World class prompts."
                 ),
             ),
             OpaqueFunction(function=_build_nodes),

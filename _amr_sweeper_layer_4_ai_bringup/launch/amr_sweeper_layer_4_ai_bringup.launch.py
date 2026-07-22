@@ -26,6 +26,9 @@ def generate_launch_description():
             "params_file": LaunchConfiguration("object_detection_params_file"),
             "start_yolo_backend": LaunchConfiguration("object_detection_start_yolo_backend"),
             "start_adapter": LaunchConfiguration("object_detection_start_adapter"),
+            "start_world_prompt_sync": LaunchConfiguration(
+                "object_detection_start_world_prompt_sync"
+            ),
             "input_rgb_image_topic": LaunchConfiguration("object_detection_input_rgb_image_topic"),
             "input_depth_image_topic": LaunchConfiguration("object_detection_input_depth_image_topic"),
             "input_depth_info_topic": LaunchConfiguration("object_detection_input_depth_info_topic"),
@@ -42,6 +45,7 @@ def generate_launch_description():
             "backend_launch_arguments_json": LaunchConfiguration(
                 "object_detection_backend_launch_arguments_json"
             ),
+            "set_classes_service": LaunchConfiguration("object_detection_set_classes_service"),
         }.items(),
     )
 
@@ -82,6 +86,14 @@ def generate_launch_description():
                 "object_detection_start_adapter",
                 default_value="true",
                 description="Start the AMR-specific detection adapter node.",
+            ),
+            DeclareLaunchArgument(
+                "object_detection_start_world_prompt_sync",
+                default_value="true",
+                description=(
+                    "Push world_class_prompts into yolo_ros via set_classes when using "
+                    "YOLO-World."
+                ),
             ),
             DeclareLaunchArgument(
                 "object_detection_input_rgb_image_topic",
@@ -166,6 +178,13 @@ def generate_launch_description():
                 description=(
                     "JSON object of launch arguments forwarded verbatim into the upstream "
                     "YOLO launch include."
+                ),
+            ),
+            DeclareLaunchArgument(
+                "object_detection_set_classes_service",
+                default_value="yolo/set_classes",
+                description=(
+                    "Relative or absolute service name used to push YOLO-World class prompts."
                 ),
             ),
             object_detection_launch,

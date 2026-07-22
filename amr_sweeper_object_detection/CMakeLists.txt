@@ -9,6 +9,7 @@ find_package(ament_cmake REQUIRED)
 
 install(PROGRAMS
   scripts/object_detection_adapter_node.py
+  scripts/world_prompt_sync_node.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

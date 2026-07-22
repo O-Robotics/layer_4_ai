@@ -8,6 +8,8 @@ This package is the AMR Sweeper object-detection wrapper for upstream
 - AMR-facing launch and parameter defaults.
 - A detection adapter node that republishes and filters upstream detections onto
   stable AMR topics.
+- A YOLO-World prompt sync helper that pushes `world_class_prompts` into
+  `/amr_sweeper/yolo/set_classes` on startup.
 - A clean boundary so navigation and mission code consume detections without
   directly depending on the upstream YOLO launch layout.
 
@@ -81,6 +83,14 @@ Start the upstream YOLO launch through this wrapper once `yolo_ros` is present:
 ros2 launch amr_sweeper_object_detection amr_sweeper_object_detection.launch.py \
   start_yolo_backend:=true \
   yolo_model:=yolov8n-world.pt
+```
+
+Disable the prompt-sync helper if you want to manage YOLO-World classes
+manually:
+
+```bash
+ros2 launch amr_sweeper_object_detection amr_sweeper_object_detection.launch.py \
+  start_world_prompt_sync:=false
 ```
 
 The exact backend launch arguments depend on the installed `yolo_ros` version,
