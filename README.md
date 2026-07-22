@@ -15,8 +15,11 @@ not fit cleanly into navigation, controls, or hardware ownership.
 - `_amr_sweeper_layer_4_ai_bringup`
   - Optional layer-4 entrypoint that can launch AMR AI workloads.
 - `amr_sweeper_object_detection`
-  - Wrapper around upstream `yolo_ros` with AMR-oriented topic naming,
-    filtering, and bringup defaults.
+  - AMR-facing launch, filtering, and prompt-sync package for YOLO-based
+    perception workloads.
+- `amr_sweeper_yolo_backend`
+  - In-repo Ultralytics backend that runs open-vocabulary detection or pose
+    estimation without depending on `yolo_bringup` at runtime.
 
 ## Planned Additions
 
@@ -26,9 +29,27 @@ not fit cleanly into navigation, controls, or hardware ownership.
 - `amr_sweeper_dataset_tools`
   - Capture, export, and labeling helpers for AMR-specific training data.
 
-## Dependency Boundary
+## Runtime Boundary
 
-This repo does not vendor `yolo_ros`. Instead, it keeps external model runtime
-dependencies in a separate dependency manifest under `dependencies/`. That keeps
-licensing, update cadence, and CUDA/TensorRT concerns isolated from the AMR core
-navigation stack.
+`layer_4_ai` now owns the runtime backend launch path for YOLO inference.
+The intended stack is:
+
+- `layer_1_hardware` publishes camera streams
+- `amr_sweeper_layer_4_ai_bringup` launches the internal YOLO backend
+- downstream consumers subscribe to stable AMR topics such as
+  `/amr_sweeper/object_detection/detections`
+
+This means robots no longer need to launch `yolo_bringup` explicitly just to
+run object detection or human pose estimation through `layer_4_ai`.
+
+## External Dependencies
+
+This repo still does not vendor the full upstream `yolo_ros` runtime. The
+current expectation is:
+
+- `ultralytics` is installed in the target Python environment
+- `yolo_msgs` is available in the sourced ROS workspace
+
+The dependency manifest under `dependencies/` can still be used to import the
+upstream repository when you need `yolo_msgs` or want to compare behavior
+against upstream tooling.
