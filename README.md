@@ -20,6 +20,9 @@ not fit cleanly into navigation, controls, or hardware ownership.
 - `amr_sweeper_yolo_backend`
   - In-repo Ultralytics backend that runs open-vocabulary detection or pose
     estimation without depending on `yolo_bringup` at runtime.
+- `trashop`
+  - Small ROS 2 utility package for periodic image capture from the tools
+    camera, useful for quick data collection and labeling workflows.
 
 ## Planned Additions
 
