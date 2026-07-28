@@ -21,7 +21,7 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "output_directory",
-                default_value="~/amr_sweeper_ws/src/layer_4_ai/trashop/captured_images",
+                default_value="/storage/trashop_caps",
                 description="Directory where captured images are written.",
             ),
             Node(

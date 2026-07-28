@@ -6,7 +6,7 @@ Small ROS 2 utility package for periodic image capture from the tools camera.
 
 - Subscribes to `/amr_sweeper/usb_cameras/tools_camera/image_raw/compressed`
 - Saves one decoded JPEG every `5.0` seconds
-- Writes images into `~/amr_sweeper_ws/src/layer_4_ai/trashop/captured_images`
+- Writes images into `/storage/trashop_caps`
 
 ## Build
 

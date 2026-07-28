@@ -21,7 +21,7 @@ class ToolsCameraCaptureNode(Node):
         self.declare_parameter("capture_interval_sec", 5.0)
         self.declare_parameter(
             "output_directory",
-            "~/amr_sweeper_ws/src/layer_4_ai/trashop/captured_images",
+            "/storage/trashop_caps",
         )
 
         self.image_topic = self.get_parameter("image_topic").get_parameter_value().string_value
