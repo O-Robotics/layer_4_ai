@@ -13,3 +13,10 @@
     world_class_prompts:
       - weed
       - plastic bottle
+
+/**/world_prompt_sync_node:
+  ros__parameters:
+    status_topic: object_detection/status
+    world_class_prompts:
+      - weed
+      - plastic bottle

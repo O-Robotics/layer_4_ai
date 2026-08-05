@@ -3,6 +3,7 @@
 import sys
 
 import rclpy
+from rclpy.exceptions import ParameterUninitializedException
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from std_msgs.msg import String
@@ -31,6 +32,15 @@ def _extract_string_array_field_names(request) -> list[str]:
     return fields
 
 
+def _get_string_array_parameter(node: Node, name: str) -> list[str]:
+    try:
+        parameter = node.get_parameter(name)
+    except ParameterUninitializedException:
+        return []
+
+    return list(parameter.get_parameter_value().string_array_value)
+
+
 class WorldPromptSyncNode(Node):
     def __init__(self) -> None:
         super().__init__("world_prompt_sync_node")
@@ -57,10 +67,8 @@ class WorldPromptSyncNode(Node):
             .get_parameter_value()
             .double_value
         )
-        self.world_class_prompts = list(
-            self.get_parameter("world_class_prompts")
-            .get_parameter_value()
-            .string_array_value
+        self.world_class_prompts = _get_string_array_parameter(
+            self, "world_class_prompts"
         )
 
         self.status_publisher = self.create_publisher(String, self.status_topic, 10)

@@ -5,6 +5,7 @@ import sys
 from copy import deepcopy
 
 import rclpy
+from rclpy.exceptions import ParameterUninitializedException
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from std_msgs.msg import String
@@ -17,6 +18,15 @@ except ImportError:
 
 def _normalize_label(label: str) -> str:
     return str(label).strip().lower()
+
+
+def _get_string_array_parameter(node: Node, name: str) -> list[str]:
+    try:
+        parameter = node.get_parameter(name)
+    except ParameterUninitializedException:
+        return []
+
+    return list(parameter.get_parameter_value().string_array_value)
 
 
 class ObjectDetectionAdapterNode(Node):
@@ -54,20 +64,14 @@ class ObjectDetectionAdapterNode(Node):
         )
         self.allowed_classes = [
             _normalize_label(value)
-            for value in self.get_parameter("allowed_classes")
-            .get_parameter_value()
-            .string_array_value
+            for value in _get_string_array_parameter(self, "allowed_classes")
         ]
         self.blocked_classes = [
             _normalize_label(value)
-            for value in self.get_parameter("blocked_classes")
-            .get_parameter_value()
-            .string_array_value
+            for value in _get_string_array_parameter(self, "blocked_classes")
         ]
-        self.world_class_prompts = list(
-            self.get_parameter("world_class_prompts")
-            .get_parameter_value()
-            .string_array_value
+        self.world_class_prompts = _get_string_array_parameter(
+            self, "world_class_prompts"
         )
 
         self.status_publisher = self.create_publisher(String, self.status_topic, 10)

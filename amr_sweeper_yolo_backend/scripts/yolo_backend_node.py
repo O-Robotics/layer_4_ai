@@ -6,6 +6,7 @@ from typing import Optional
 import cv2
 import numpy as np
 import rclpy
+from rclpy.exceptions import ParameterUninitializedException
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from rclpy.qos import (
@@ -37,6 +38,15 @@ def _normalize_label(label: str) -> str:
 
 def _safe_bool(value) -> bool:
     return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _get_string_array_parameter(node: Node, name: str) -> list[str]:
+    try:
+        parameter = node.get_parameter(name)
+    except ParameterUninitializedException:
+        return []
+
+    return list(parameter.get_parameter_value().string_array_value)
 
 
 class YoloBackendNode(Node):
@@ -115,10 +125,8 @@ class YoloBackendNode(Node):
             .get_parameter_value()
             .string_value
         )
-        self.world_class_prompts = list(
-            self.get_parameter("world_class_prompts")
-            .get_parameter_value()
-            .string_array_value
+        self.world_class_prompts = _get_string_array_parameter(
+            self, "world_class_prompts"
         )
 
         if YOLO is None or DetectionArray is None or Detection is None or KeyPoint2D is None:
