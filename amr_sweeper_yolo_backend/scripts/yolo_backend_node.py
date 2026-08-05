@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 import rclpy
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from rclpy.qos import (
     HistoryPolicy,
     QoSProfile,
@@ -69,7 +70,7 @@ class YoloBackendNode(Node):
         self.declare_parameter("output_detections_topic", "detections")
         self.declare_parameter("output_debug_image_topic", "dbg_image")
         self.declare_parameter("output_debug_image_legacy_topic", "debug_image")
-        self.declare_parameter("world_class_prompts", [])
+        self.declare_parameter("world_class_prompts", Parameter.Type.STRING_ARRAY)
 
         self.model_type = self.get_parameter("model_type").get_parameter_value().string_value
         self.model_path = self.get_parameter("model").get_parameter_value().string_value

@@ -139,7 +139,6 @@ def _build_nodes(context):
                 "output_detections_topic": "detections",
                 "output_debug_image_topic": "dbg_image",
                 "output_debug_image_legacy_topic": "debug_image",
-                "world_class_prompts": [],
             }
             backend_parameters.update(
                 _filter_backend_parameter_overrides(
