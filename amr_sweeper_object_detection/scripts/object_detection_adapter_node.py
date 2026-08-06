@@ -11,7 +11,7 @@ from rclpy.parameter import Parameter
 from std_msgs.msg import String
 
 try:
-    from yolo_msgs.msg import DetectionArray
+    from amr_sweeper_perception_msgs.msg import DetectionArray
 except ImportError:
     DetectionArray = None
 
@@ -153,7 +153,7 @@ class ObjectDetectionAdapterNode(Node):
 def main() -> int:
     if DetectionArray is None:
         print(
-            "amr_sweeper_object_detection requires yolo_msgs from upstream yolo_ros "
+            "amr_sweeper_object_detection requires amr_sweeper_perception_msgs "
             "to be installed in the sourced workspace.",
             file=sys.stderr,
         )

@@ -9,7 +9,7 @@ from rclpy.parameter import Parameter
 from std_msgs.msg import String
 
 try:
-    from yolo_msgs.srv import SetClasses
+    from amr_sweeper_perception_msgs.srv import SetClasses
 except ImportError:
     SetClasses = None
 
@@ -82,7 +82,7 @@ class WorldPromptSyncNode(Node):
     def run(self) -> int:
         if SetClasses is None:
             self.publish_status(
-                "prompt_sync_failed; reason=yolo_msgs_not_available"
+                "prompt_sync_failed; reason=perception_msgs_not_available"
             )
             return 1
 

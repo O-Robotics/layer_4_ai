@@ -3,7 +3,7 @@
 <package format="3">
   <name>amr_sweeper_object_detection</name>
   <version>0.1.0</version>
-  <description>AMR Sweeper object-detection wrapper around upstream yolo_ros.</description>
+  <description>AMR Sweeper object-detection wrapper around the in-repo YOLO backend.</description>
   <maintainer email="info@O-Robotics.com">O-Robotics</maintainer>
   <license>Apache-2.0</license>
 
@@ -15,8 +15,8 @@
   <exec_depend>rclpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
+  <exec_depend>amr_sweeper_perception_msgs</exec_depend>
   <exec_depend>amr_sweeper_yolo_backend</exec_depend>
-  <exec_depend>yolo_msgs</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

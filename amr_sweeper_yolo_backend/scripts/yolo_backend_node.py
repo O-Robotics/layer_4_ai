@@ -23,8 +23,8 @@ except ImportError:
     YOLOWorld = None
 
 try:
-    from yolo_msgs.msg import Detection, DetectionArray, KeyPoint2D
-    from yolo_msgs.srv import SetClasses
+    from amr_sweeper_perception_msgs.msg import Detection, DetectionArray, KeyPoint2D
+    from amr_sweeper_perception_msgs.srv import SetClasses
 except ImportError:
     Detection = None
     DetectionArray = None
@@ -131,7 +131,7 @@ class YoloBackendNode(Node):
 
         if YOLO is None or DetectionArray is None or Detection is None or KeyPoint2D is None:
             raise RuntimeError(
-                "amr_sweeper_yolo_backend requires ultralytics and yolo_msgs in the sourced workspace."
+                "amr_sweeper_yolo_backend requires ultralytics and amr_sweeper_perception_msgs in the sourced workspace."
             )
 
         self._model = self._load_model()
@@ -229,16 +229,22 @@ class YoloBackendNode(Node):
     def _set_classes_callback(self, request, response):
         if not self._is_world_model() or not hasattr(self._model, "set_classes"):
             self.get_logger().warn("Ignoring set_classes request because current model is not YOLO-World.")
+            response.success = False
+            response.message = "current model is not YOLO-World"
             return response
 
         classes = [_normalize_label(value) for value in list(request.classes) if value.strip()]
         if not classes:
             self.get_logger().warn("Received empty class list; keeping current YOLO-World classes.")
+            response.success = False
+            response.message = "empty class list"
             return response
 
         self.world_class_prompts = classes
         self._model.set_classes(self.world_class_prompts)
         self.get_logger().info("Updated YOLO-World classes to: %s" % ", ".join(self.world_class_prompts))
+        response.success = True
+        response.message = "classes updated"
         return response
 
     def _compressed_image_callback(self, msg: CompressedImage) -> None:
@@ -416,7 +422,7 @@ class YoloBackendNode(Node):
 def main() -> int:
     if YOLO is None or DetectionArray is None:
         print(
-            "amr_sweeper_yolo_backend requires ultralytics and yolo_msgs to be installed.",
+            "amr_sweeper_yolo_backend requires ultralytics and amr_sweeper_perception_msgs to be installed.",
             file=sys.stderr,
         )
         return 1

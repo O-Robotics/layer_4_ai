@@ -28,10 +28,10 @@ package `amr_sweeper_yolo_backend`, not upstream `yolo_bringup`.
 At runtime you still need:
 
 - `ultralytics` installed in the Python environment
-- `yolo_msgs` available in the sourced ROS workspace
+- `amr_sweeper_perception_msgs` available in the sourced ROS workspace
 
-If you still want the upstream message package from `yolo_ros`, you can import
-it with:
+If you still want the upstream repository for comparison or migration work, you
+can import it with:
 
 ```bash
 vcs import src < src/layer_4_ai/dependencies/yolo_ros.repos
@@ -41,7 +41,7 @@ Build the current layer-4 packages with:
 
 ```bash
 colcon build --packages-select \
-  yolo_msgs \
+  amr_sweeper_perception_msgs \
   amr_sweeper_yolo_backend \
   amr_sweeper_object_detection \
   amr_sweeper_layer_4_ai_bringup \

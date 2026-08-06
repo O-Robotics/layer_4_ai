@@ -239,7 +239,7 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "start_yolo_backend",
                 default_value="true",
-                description="Start the upstream yolo_ros backend from this wrapper.",
+                description="Start the internal YOLO backend from this wrapper.",
             ),
             DeclareLaunchArgument(
                 "start_adapter",
@@ -250,7 +250,7 @@ def generate_launch_description():
                 "start_world_prompt_sync",
                 default_value="true",
                 description=(
-                    "Push world_class_prompts into yolo_ros via set_classes when using "
+                    "Push world_class_prompts into the YOLO set_classes service when using "
                     "YOLO-World."
                 ),
             ),
@@ -258,7 +258,7 @@ def generate_launch_description():
                 "input_rgb_image_topic",
                 default_value="",
                 description=(
-                    "RGB image topic consumed by yolo_ros for inference. Leave empty to use "
+                    "RGB image topic consumed by the internal YOLO backend for inference. Leave empty to use "
                     "<namespace>/depth_camera/color/image_raw."
                 ),
             ),
@@ -282,14 +282,14 @@ def generate_launch_description():
                 "yolo_backend_namespace",
                 default_value="",
                 description=(
-                    "Namespace passed to the upstream yolo_ros launch. Leave empty to use "
+                    "Namespace passed to the internal YOLO backend. Leave empty to use "
                     "<namespace>/yolo."
                 ),
             ),
             DeclareLaunchArgument(
                 "yolo_model_type",
                 default_value="World",
-                description="Ultralytics model family for yolo_ros.",
+                description="Ultralytics model family for the internal YOLO backend.",
             ),
             DeclareLaunchArgument(
                 "yolo_model",
@@ -299,43 +299,43 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "yolo_device",
                 default_value="cuda:0",
-                description="Inference device passed to yolo_ros.",
+                description="Inference device passed to the internal YOLO backend.",
             ),
             DeclareLaunchArgument(
                 "yolo_encoding",
                 default_value="rgb8",
-                description="Encoding of the RGB image topic consumed by yolo_ros.",
+                description="Encoding of the RGB image topic consumed by the internal YOLO backend.",
             ),
             DeclareLaunchArgument(
                 "yolo_threshold",
                 default_value="0.35",
-                description="Detection confidence threshold passed to yolo_ros.",
+                description="Detection confidence threshold passed to the internal YOLO backend.",
             ),
             DeclareLaunchArgument(
                 "yolo_use_tracking",
                 default_value="false",
-                description="Whether to enable yolo_ros tracking.",
+                description="Whether to enable backend tracking.",
             ),
             DeclareLaunchArgument(
                 "yolo_use_3d",
                 default_value="false",
-                description="Whether to enable yolo_ros 3D detections from depth.",
+                description="Whether to enable backend 3D detections from depth.",
             ),
             DeclareLaunchArgument(
                 "backend_launch_package",
                 default_value="yolo_bringup",
-                description="Upstream package that provides the YOLO backend launch.",
+                description="Compatibility field retained for older bringup flows.",
             ),
             DeclareLaunchArgument(
                 "backend_launch_file",
                 default_value="yolo.launch.py",
-                description="Upstream YOLO launch filename.",
+                description="Compatibility field retained for older bringup flows.",
             ),
             DeclareLaunchArgument(
                 "backend_launch_arguments_json",
                 default_value="{}",
                 description=(
-                    "JSON object forwarded as launch arguments to the upstream YOLO launch."
+                    "JSON object of compatibility arguments mapped into the internal backend."
                 ),
             ),
             DeclareLaunchArgument(

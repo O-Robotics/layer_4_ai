@@ -20,15 +20,15 @@ not fit cleanly into navigation, controls, or hardware ownership.
 - `amr_sweeper_yolo_backend`
   - In-repo Ultralytics backend that runs open-vocabulary detection or pose
     estimation without depending on `yolo_bringup` at runtime.
+- `amr_sweeper_perception_msgs`
+  - In-repo message and service definitions for detections, keypoints, and
+    YOLO-World class updates.
 - `trashop`
   - Small ROS 2 utility package for periodic image capture from the tools
     camera, useful for quick data collection and labeling workflows.
 
 ## Planned Additions
 
-- `amr_sweeper_perception_msgs`
-  - Shared AMR-specific perception message contracts when the generic upstream
-    messages become too limiting.
 - `amr_sweeper_dataset_tools`
   - Capture, export, and labeling helpers for AMR-specific training data.
 
@@ -51,8 +51,8 @@ This repo still does not vendor the full upstream `yolo_ros` runtime. The
 current expectation is:
 
 - `ultralytics` is installed in the target Python environment
-- `yolo_msgs` is available in the sourced ROS workspace
+- `amr_sweeper_perception_msgs` is built in the sourced ROS workspace
 
 The dependency manifest under `dependencies/` can still be used to import the
-upstream repository when you need `yolo_msgs` or want to compare behavior
-against upstream tooling.
+upstream repository when you want to compare behavior against upstream tooling,
+but `layer_4_ai` no longer needs `yolo_msgs` just to launch.

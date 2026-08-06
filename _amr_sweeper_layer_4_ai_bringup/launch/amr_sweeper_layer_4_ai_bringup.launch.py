@@ -80,7 +80,7 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "object_detection_start_yolo_backend",
                 default_value="true",
-                description="Start the upstream yolo_ros backend from this launch.",
+                description="Start the internal YOLO backend from this launch.",
             ),
             DeclareLaunchArgument(
                 "object_detection_start_adapter",
@@ -91,7 +91,7 @@ def generate_launch_description():
                 "object_detection_start_world_prompt_sync",
                 default_value="true",
                 description=(
-                    "Push world_class_prompts into yolo_ros via set_classes when using "
+                    "Push world_class_prompts into the YOLO set_classes service when using "
                     "YOLO-World."
                 ),
             ),
@@ -123,7 +123,7 @@ def generate_launch_description():
                 "object_detection_backend_namespace",
                 default_value="",
                 description=(
-                    "Namespace for the upstream yolo_ros nodes. Leave empty to derive it from "
+                    "Namespace for the internal YOLO nodes. Leave empty to derive it from "
                     "the selected namespace."
                 ),
             ),
@@ -140,44 +140,43 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "object_detection_yolo_device",
                 default_value="cuda:0",
-                description="Inference device passed to yolo_ros.",
+                description="Inference device passed to the internal YOLO backend.",
             ),
             DeclareLaunchArgument(
                 "object_detection_yolo_encoding",
                 default_value="rgb8",
-                description="Encoding of the RGB topic fed into yolo_ros.",
+                description="Encoding of the RGB topic fed into the internal YOLO backend.",
             ),
             DeclareLaunchArgument(
                 "object_detection_yolo_threshold",
                 default_value="0.35",
-                description="Detection threshold passed to yolo_ros.",
+                description="Detection threshold passed to the internal YOLO backend.",
             ),
             DeclareLaunchArgument(
                 "object_detection_yolo_use_tracking",
                 default_value="false",
-                description="Whether to enable yolo_ros tracking.",
+                description="Whether to enable backend tracking.",
             ),
             DeclareLaunchArgument(
                 "object_detection_yolo_use_3d",
                 default_value="false",
-                description="Whether to enable yolo_ros 3D detections from depth.",
+                description="Whether to enable backend 3D detections from depth.",
             ),
             DeclareLaunchArgument(
                 "object_detection_backend_launch_package",
                 default_value="yolo_bringup",
-                description="Upstream package that provides the YOLO bringup launch.",
+                description="Compatibility field retained for older bringup flows.",
             ),
             DeclareLaunchArgument(
                 "object_detection_backend_launch_file",
                 default_value="yolo.launch.py",
-                description="Upstream launch file that starts the YOLO backend.",
+                description="Compatibility field retained for older bringup flows.",
             ),
             DeclareLaunchArgument(
                 "object_detection_backend_launch_arguments_json",
                 default_value="{}",
                 description=(
-                    "JSON object of launch arguments forwarded verbatim into the upstream "
-                    "YOLO launch include."
+                    "JSON object of compatibility arguments mapped into the internal backend."
                 ),
             ),
             DeclareLaunchArgument(

@@ -1,0 +1,2 @@
+amr_sweeper_perception_msgs/Pose2D center
+amr_sweeper_perception_msgs/Point2D size

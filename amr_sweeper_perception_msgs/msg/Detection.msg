@@ -1,0 +1,5 @@
+int32 class_id
+string class_name
+float32 score
+amr_sweeper_perception_msgs/BoundingBox2D bbox
+amr_sweeper_perception_msgs/KeyPoint2DArray keypoints
