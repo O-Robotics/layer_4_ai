@@ -207,6 +207,10 @@ class YoloBackendNode(Node):
     def _is_world_model(self) -> bool:
         return self.model_type.strip().lower() == "world"
 
+    def _is_exported_model(self) -> bool:
+        lowered = self.model_path.strip().lower()
+        return lowered.endswith((".onnx", ".engine", ".trt"))
+
     def _load_model(self):
         if self._is_world_model():
             if YOLOWorld is None:
@@ -217,9 +221,9 @@ class YoloBackendNode(Node):
         else:
             model = YOLO(self.model_path)
 
-        if hasattr(model, "to"):
+        if hasattr(model, "to") and not self._is_exported_model():
             model.to(self.device)
-        if self.fuse_model and hasattr(model, "fuse"):
+        if self.fuse_model and hasattr(model, "fuse") and not self._is_exported_model():
             try:
                 model.fuse()
             except Exception as error:  # pragma: no cover - backend-specific behavior
@@ -329,7 +333,6 @@ class YoloBackendNode(Node):
             "conf": float(self.threshold),
             "iou": float(self.iou),
             "device": self.device,
-            "half": bool(self.half),
             "augment": bool(self.augment),
             "agnostic_nms": bool(self.agnostic_nms),
             "retina_masks": bool(self.retina_masks),

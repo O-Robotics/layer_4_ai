@@ -1,0 +1,7 @@
+.aivenv/
+.venv/
+__pycache__/
+*.pyc
+*.engine
+*.pt
+*.onnx

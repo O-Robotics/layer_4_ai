@@ -9,7 +9,6 @@
     allowed_classes:
       - weed
       - plastic bottle
-    blocked_classes: []
     world_class_prompts:
       - weed
       - plastic bottle
