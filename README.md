@@ -23,6 +23,10 @@ not fit cleanly into navigation, controls, or hardware ownership.
 - `amr_sweeper_perception_msgs`
   - In-repo message and service definitions for detections, keypoints, and
     YOLO-World class updates.
+- `amr_sweeper_intent_fusion`
+  - ARISE/HRI runtime package that fuses speech text, human gesture/keypoint
+    detections, localization odometry, and FSM state into normalized intent JSON
+    plus a VDA5050-style action suggestion.
 - `trashop`
   - Small ROS 2 utility package for periodic image capture from the tools
     camera, useful for quick data collection and labeling workflows.
@@ -41,6 +45,9 @@ The intended stack is:
 - `amr_sweeper_layer_4_ai_bringup` launches the internal YOLO backend
 - downstream consumers subscribe to stable AMR topics such as
   `/amr_sweeper/object_detection/detections`
+- `amr_sweeper_intent_fusion` can be enabled for ARISE/HRI runs with
+  `use_amr_sweeper_intent_fusion:=true`; it publishes recommendations only and
+  leaves VDA5050 mission execution/MQTT side effects to layer 0.
 
 This means robots no longer need to launch `yolo_bringup` explicitly just to
 run object detection or human pose estimation through `layer_4_ai`.

@@ -1,0 +1,28 @@
+/**:
+  ros__parameters:
+    # -- Inputs ---------------------------------------------------------------
+    speech_command_topic:              hri/speech_command               # std_msgs/String; plain text or JSON with text/intent/target/confidence.
+    detections_topic:                  object_detection/detections      # amr_sweeper_perception_msgs/DetectionArray with person keypoints.
+    odometry_topic:                    localization/odometry_fused      # nav_msgs/Odometry from layer 3 localization.
+    fsm_status_topic:                  fsm/supervisor_node/fsm_status   # amr_sweeper_fsm/FSMStatus robot execution state.
+
+    # -- Outputs --------------------------------------------------------------
+    intent_topic:                      hri/intent                       # std_msgs/String JSON normalized fused HRI intent.
+    vda5050_action_topic:              hri/vda5050_action_suggestion    # std_msgs/String JSON VDA5050 instantActions candidate.
+    publish_rate_hz:                   5.0                              # Re-publish current fused context at this rate.
+
+    # -- Fusion Windows -------------------------------------------------------
+    max_speech_age_seconds:            8.0                              # Drop stale speech commands after this age.
+    max_gesture_age_seconds:           2.0                              # Drop stale pose/gesture context after this age.
+    max_robot_state_age_seconds:       2.0                              # Block navigation suggestions when odometry is stale.
+
+    # -- Gesture Classification -----------------------------------------------
+    min_person_score:                  0.35                             # Minimum person detection score accepted for gesture context.
+    min_keypoint_score:                0.35                             # Minimum COCO keypoint score accepted for gesture classification.
+    require_speech_for_navigation:     true                             # Gesture-only pointing becomes target_reference, not navigate.
+    gesture_direction_targets_json:    "{}"                             # Optional mapping, e.g. {"left":"left_row","right":"right_row"}.
+
+    # -- VDA5050 Candidate Metadata ------------------------------------------
+    manufacturer:                      O-Robotics                       # Manufacturer field used in action suggestion JSON.
+    serial_number:                     amr_sweeper                      # Serial number field used in action suggestion JSON.
+    vda5050_version:                   3.0.0                            # Local VDA5050 schema family used by this workspace.

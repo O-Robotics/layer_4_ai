@@ -48,6 +48,23 @@ def generate_launch_description():
             "set_classes_service": LaunchConfiguration("object_detection_set_classes_service"),
         }.items(),
     )
+    intent_fusion_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [
+                    FindPackageShare("amr_sweeper_intent_fusion"),
+                    "launch",
+                    "amr_sweeper_intent_fusion.launch.py",
+                ]
+            )
+        ),
+        condition=IfCondition(LaunchConfiguration("use_amr_sweeper_intent_fusion")),
+        launch_arguments={
+            "namespace": LaunchConfiguration("namespace"),
+            "use_sim_time": LaunchConfiguration("use_sim_time"),
+            "params_file": LaunchConfiguration("intent_fusion_params_file"),
+        }.items(),
+    )
 
     return LaunchDescription(
         [
@@ -65,6 +82,22 @@ def generate_launch_description():
                 "use_amr_sweeper_object_detection",
                 default_value="false",
                 description="Enable the object-detection workload.",
+            ),
+            DeclareLaunchArgument(
+                "use_amr_sweeper_intent_fusion",
+                default_value="false",
+                description="Enable ARISE/HRI intent fusion.",
+            ),
+            DeclareLaunchArgument(
+                "intent_fusion_params_file",
+                default_value=PathJoinSubstitution(
+                    [
+                        FindPackageShare("amr_sweeper_intent_fusion"),
+                        "config",
+                        "amr_sweeper_intent_fusion.yaml",
+                    ]
+                ),
+                description="Parameter file passed into the intent-fusion node.",
             ),
             DeclareLaunchArgument(
                 "object_detection_params_file",
@@ -187,5 +220,6 @@ def generate_launch_description():
                 ),
             ),
             object_detection_launch,
+            intent_fusion_launch,
         ]
     )
