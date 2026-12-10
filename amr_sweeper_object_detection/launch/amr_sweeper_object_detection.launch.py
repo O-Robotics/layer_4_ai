@@ -136,6 +136,9 @@ def _build_nodes(context):
                 "depth_image_reliability": 2,
                 "depth_info_reliability": 2,
                 "use_debug": True,
+                "gate_debug_on_subscribers": True,
+                # Queue depth 1 drops stale frames under load to bound latency.
+                "image_queue_depth": 1,
                 "output_detections_topic": "detections",
                 "output_debug_image_topic": "dbg_image",
                 "output_debug_image_legacy_topic": "debug_image",

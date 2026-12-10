@@ -49,6 +49,50 @@ def _get_string_array_parameter(node: Node, name: str) -> list[str]:
     return list(parameter.get_parameter_value().string_array_value)
 
 
+def resolve_half_precision(requested_half: bool, device: str) -> bool:
+    """Enable FP16 only on CUDA devices so CPU inference never fails or wastes casts."""
+    return bool(requested_half) and str(device).strip().lower().startswith("cuda")
+
+
+def validate_queue_depth(depth: int) -> int:
+    """Validate bounded image subscription depth (>= 1)."""
+    if int(depth) < 1:
+        raise ValueError(f"image_queue_depth must be >= 1, got {depth}")
+    return int(depth)
+
+
+def has_debug_subscribers(pubs) -> bool:
+    """Return True if any non-None publisher has inter- or intra-process subscribers."""
+    for pub in pubs:
+        if pub is None:
+            continue
+        if pub.get_subscription_count() > 0 or pub.get_intra_process_subscription_count() > 0:
+            return True
+    return False
+
+
+def convert_color_if_needed(
+    image: np.ndarray, source_encoding: str, target_encoding: str
+) -> np.ndarray:
+    """Convert image encoding only when source differs from target."""
+    source = source_encoding.lower()
+    target = target_encoding.lower()
+    if source == target:
+        return image
+    if source == "mono8" and target in {"rgb8", "bgr8"}:
+        return cv2.cvtColor(image, cv2.COLOR_GRAY2RGB if target == "rgb8" else cv2.COLOR_GRAY2BGR)
+    code_map = {
+        ("bgr8", "rgb8"): cv2.COLOR_BGR2RGB,
+        ("rgb8", "bgr8"): cv2.COLOR_RGB2BGR,
+        ("bgra8", "bgr8"): cv2.COLOR_BGRA2BGR,
+        ("bgra8", "rgb8"): cv2.COLOR_BGRA2RGB,
+        ("rgba8", "rgb8"): cv2.COLOR_RGBA2RGB,
+        ("rgba8", "bgr8"): cv2.COLOR_RGBA2BGR,
+    }
+    code = code_map.get((source, target))
+    return image if code is None else cv2.cvtColor(image, code)
+
+
 class YoloBackendNode(Node):
     def __init__(self) -> None:
         super().__init__("yolo_backend_node")
@@ -69,6 +113,9 @@ class YoloBackendNode(Node):
         self.declare_parameter("use_tracking", False)
         self.declare_parameter("use_3d", False)
         self.declare_parameter("use_debug", True)
+        self.declare_parameter("gate_debug_on_subscribers", True)
+        # Depth 1 drops stale queued frames under load so detections stay fresh.
+        self.declare_parameter("image_queue_depth", 1)
         self.declare_parameter("fuse_model", False)
         self.declare_parameter("half", False)
         self.declare_parameter("augment", False)
@@ -100,8 +147,15 @@ class YoloBackendNode(Node):
         self.use_tracking = self.get_parameter("use_tracking").get_parameter_value().bool_value
         self.use_3d = self.get_parameter("use_3d").get_parameter_value().bool_value
         self.use_debug = self.get_parameter("use_debug").get_parameter_value().bool_value
+        self.gate_debug_on_subscribers = (
+            self.get_parameter("gate_debug_on_subscribers").get_parameter_value().bool_value
+        )
+        self.image_queue_depth = validate_queue_depth(
+            self.get_parameter("image_queue_depth").get_parameter_value().integer_value
+        )
         self.fuse_model = self.get_parameter("fuse_model").get_parameter_value().bool_value
         self.half = self.get_parameter("half").get_parameter_value().bool_value
+        self.effective_half = resolve_half_precision(self.half, self.device)
         self.augment = self.get_parameter("augment").get_parameter_value().bool_value
         self.agnostic_nms = (
             self.get_parameter("agnostic_nms").get_parameter_value().bool_value
@@ -194,14 +248,13 @@ class YoloBackendNode(Node):
             self.get_logger().warn("3D detections are accepted for compatibility but not implemented yet.")
 
     def _build_qos_profile(self, reliability: int) -> QoSProfile:
-        if reliability == 2:
-            reliability_policy = ReliabilityPolicy.BEST_EFFORT
-        else:
-            reliability_policy = ReliabilityPolicy.RELIABLE
+        reliability_policy = (
+            ReliabilityPolicy.BEST_EFFORT if reliability == 2 else ReliabilityPolicy.RELIABLE
+        )
         return QoSProfile(
             reliability=reliability_policy,
             history=HistoryPolicy.KEEP_LAST,
-            depth=10,
+            depth=self.image_queue_depth,
         )
 
     def _is_world_model(self) -> bool:
@@ -299,32 +352,10 @@ class YoloBackendNode(Node):
             return None
         return image
 
-    def _convert_color(self, image: np.ndarray, source_encoding: str, target_encoding: str) -> np.ndarray:
-        source = source_encoding.lower()
-        target = target_encoding.lower()
-
-        if source == target:
-            return image
-
-        if source == "mono8" and target in {"rgb8", "bgr8"}:
-            code = cv2.COLOR_GRAY2RGB if target == "rgb8" else cv2.COLOR_GRAY2BGR
-            return cv2.cvtColor(image, code)
-
-        if source == "bgr8" and target == "rgb8":
-            return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-        if source == "rgb8" and target == "bgr8":
-            return cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-
-        if source == "bgra8" and target == "bgr8":
-            return cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
-        if source == "bgra8" and target == "rgb8":
-            return cv2.cvtColor(image, cv2.COLOR_BGRA2RGB)
-        if source == "rgba8" and target == "rgb8":
-            return cv2.cvtColor(image, cv2.COLOR_RGBA2RGB)
-        if source == "rgba8" and target == "bgr8":
-            return cv2.cvtColor(image, cv2.COLOR_RGBA2BGR)
-
-        return image
+    def _convert_color(
+        self, image: np.ndarray, source_encoding: str, target_encoding: str
+    ) -> np.ndarray:
+        return convert_color_if_needed(image, source_encoding, target_encoding)
 
     def _run_inference(self, image: np.ndarray, header) -> None:
         predict_kwargs = {
@@ -333,6 +364,7 @@ class YoloBackendNode(Node):
             "conf": float(self.threshold),
             "iou": float(self.iou),
             "device": self.device,
+            "half": bool(self.effective_half),
             "augment": bool(self.augment),
             "agnostic_nms": bool(self.agnostic_nms),
             "retina_masks": bool(self.retina_masks),
@@ -354,7 +386,10 @@ class YoloBackendNode(Node):
         detections_msg.detections = self._result_to_detections(result)
         self.detections_pub.publish(detections_msg)
 
-        if self.use_debug:
+        if self.use_debug and (
+            not self.gate_debug_on_subscribers or
+            has_debug_subscribers((self.debug_image_pub, self.debug_image_legacy_pub))
+        ):
             debug_image = result.plot()
             debug_msg = self._numpy_to_image_msg(debug_image, header, "bgr8")
             self.debug_image_pub.publish(debug_msg)
